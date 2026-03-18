@@ -1,0 +1,24 @@
+name: Deploy to Azure Static Website
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Upload HTML files to Azure Blob Storage
+        uses: azure/CLI@v2
+        with:
+          azcliversion: latest
+          inlineScript: |
+            az storage blob upload-batch \
+              --account-name stschoolterka \
+              --account-key "${{ secrets.AZURE_STORAGE_KEY }}" \
+              --source . \
+              --destination '$web' \
+              --overwrite \
+              --pattern "*.html"
