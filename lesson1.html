@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Angličtina – Procvičování</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f4ff;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #2c3e7a;
+      margin-bottom: 20px;
+      font-size: 1.8em;
+    }
+
+    /* ── TABS ── */
+    .tabs {
+      display: flex;
+      justify-content: center;
+      gap: 0;
+      margin-bottom: 28px;
+      max-width: 700px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 12px 20px;
+      border: 2px solid #3a56cc;
+      background: white;
+      color: #3a56cc;
+      cursor: pointer;
+      font-size: 1em;
+      font-weight: 700;
+      transition: all 0.2s;
+    }
+
+    .tab-btn:first-child { border-radius: 10px 0 0 10px; }
+    .tab-btn:last-child  { border-radius: 0 10px 10px 0; border-left: none; }
+    .tab-btn:not(:first-child) { border-left: none; }
+
+    .tab-btn.active {
+      background: #3a56cc;
+      color: white;
+    }
+
+    .tab-btn:hover:not(.active) {
+      background: #e8ecff;
+    }
+
+    /* ── PANEL ── */
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* ── DIRECTION TOGGLE ── */
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .direction-btn {
+      padding: 10px 20px;
+      border: 2px solid #3a56cc;
+      background: white;
+      color: #3a56cc;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.95em;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .direction-btn.active { background: #3a56cc; color: white; }
+    .direction-btn:hover   { background: #3a56cc; color: white; }
+
+    /* ── VOCAB TABLE ── */
+    .quiz-table {
+      width: 100%;
+      max-width: 700px;
+      margin: 0 auto 24px;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+    }
+
+    .quiz-table th {
+      background: #3a56cc;
+      color: white;
+      padding: 14px 16px;
+      text-align: left;
+      font-size: 1em;
+    }
+
+    .quiz-table tr:nth-child(even) { background: #f7f9ff; }
+
+    .quiz-table td {
+      padding: 10px 16px;
+      vertical-align: middle;
+    }
+
+    .word-cell {
+      font-size: 1.1em;
+      font-weight: 600;
+      color: #2c3e7a;
+      width: 45%;
+    }
+
+    .input-cell { width: 55%; }
+
+    .input-cell input {
+      width: 100%;
+      padding: 8px 12px;
+      border: 2px solid #ddd;
+      border-radius: 6px;
+      font-size: 1em;
+      transition: border-color 0.2s;
+      outline: none;
+    }
+
+    .input-cell input:focus { border-color: #3a56cc; }
+    .input-cell input.correct { border-color: #27ae60; background: #eafaf1; }
+    .input-cell input.wrong   { border-color: #e74c3c; background: #fdf0ef; }
+
+    /* ── WAS/WERE TABLE ── */
+    .ww-list {
+      max-width: 700px;
+      margin: 0 auto 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ww-row {
+      background: white;
+      border-radius: 10px;
+      padding: 12px 16px;
+      box-shadow: 0 1px 6px rgba(0,0,0,0.08);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .ww-num {
+      font-weight: 700;
+      color: #aaa;
+      min-width: 22px;
+      font-size: 0.9em;
+    }
+
+    .ww-sentence {
+      font-size: 1.05em;
+      color: #2c3e7a;
+      flex: 1;
+      line-height: 1.5;
+    }
+
+    .ww-blank {
+      display: inline-block;
+      min-width: 70px;
+      border-bottom: 2px solid #3a56cc;
+      text-align: center;
+      color: #3a56cc;
+      font-weight: 700;
+      font-size: 1.05em;
+      padding: 0 4px;
+    }
+
+    .ww-btns {
+      display: flex;
+      gap: 8px;
+    }
+
+    .ww-choice {
+      padding: 6px 16px;
+      border: 2px solid #3a56cc;
+      background: white;
+      color: #3a56cc;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.95em;
+      font-weight: 700;
+      transition: all 0.15s;
+    }
+
+    .ww-choice:hover     { background: #e8ecff; }
+    .ww-choice.selected  { background: #3a56cc; color: white; }
+    .ww-choice.correct   { background: #27ae60; color: white; border-color: #27ae60; }
+    .ww-choice.wrong     { background: #e74c3c; color: white; border-color: #e74c3c; }
+    .ww-choice.show-ans  { background: #27ae60; color: white; border-color: #27ae60; opacity: 0.7; }
+
+    /* ── SHARED ── */
+    .hint {
+      font-size: 0.82em;
+      color: #e74c3c;
+      margin-top: 4px;
+    }
+
+    .btn-row {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      max-width: 700px;
+      margin: 0 auto 24px;
+    }
+
+    .btn {
+      padding: 12px 32px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1em;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn-evaluate { background: #27ae60; color: white; }
+    .btn-evaluate:hover { opacity: 0.88; }
+    .btn-reset { background: #3a56cc; color: white; }
+    .btn-reset:hover { opacity: 0.88; }
+
+    .score {
+      text-align: center;
+      font-size: 1.2em;
+      font-weight: 700;
+      color: #2c3e7a;
+      margin-bottom: 12px;
+      min-height: 1.5em;
+    }
+
+    .score.good { color: #27ae60; }
+    .score.bad  { color: #e74c3c; }
+
+    /* ── ZLOMKY ── */
+    .frac-list {
+      max-width: 760px;
+      margin: 0 auto 24px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 12px;
+    }
+
+    .frac-row {
+      background: white;
+      border-radius: 10px;
+      padding: 14px 18px;
+      box-shadow: 0 1px 6px rgba(0,0,0,0.08);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.15em;
+    }
+
+    .frac-num {
+      font-weight: 700;
+      color: #aaa;
+      min-width: 22px;
+      font-size: 0.85em;
+    }
+
+    .frac-expr {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      flex-wrap: wrap;
+    }
+
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.2;
+      font-size: 1em;
+    }
+
+    .frac .top { border-bottom: 2px solid #2c3e7a; padding: 1px 6px; font-weight: 700; color: #2c3e7a; }
+    .frac .bot { padding: 1px 6px; font-weight: 700; color: #2c3e7a; }
+
+    .frac-op { font-weight: 700; color: #555; }
+    .frac-eq { font-weight: 700; color: #555; font-size: 1.2em; }
+
+    /* odpověď – zlomek s inputy */
+    .frac-ans {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.2;
+    }
+
+    .frac-ans input {
+      width: 52px;
+      text-align: center;
+      padding: 3px 4px;
+      border: 2px solid #3a56cc;
+      border-radius: 5px;
+      font-size: 0.95em;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .frac-ans .sep { width: 52px; border-top: 2px solid #2c3e7a; margin: 2px 0; }
+
+    .frac-ans input.correct { border-color: #27ae60; background: #eafaf1; }
+    .frac-ans input.wrong   { border-color: #e74c3c; background: #fdf0ef; }
+
+    .frac-hint {
+      font-size: 0.78em;
+      color: #e74c3c;
+      margin-top: 4px;
+      text-align: center;
+    }
+
+    /* ── UČÍCÍ MÓD TOGGLE ── */
+    .learn-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 20px;
+      font-size: 0.95em;
+      font-weight: 600;
+      color: #2c3e7a;
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 48px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .toggle-switch input { opacity: 0; width: 0; height: 0; }
+
+    .toggle-track {
+      position: absolute;
+      inset: 0;
+      background: #ccc;
+      border-radius: 26px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .toggle-track::after {
+      content: '';
+      position: absolute;
+      left: 3px; top: 3px;
+      width: 20px; height: 20px;
+      background: white;
+      border-radius: 50%;
+      transition: transform 0.2s;
+    }
+
+    .toggle-switch input:checked + .toggle-track { background: #27ae60; }
+    .toggle-switch input:checked + .toggle-track::after { transform: translateX(22px); }
+
+    .learn-answer {
+      font-size: 0.85em;
+      color: #27ae60;
+      font-weight: 700;
+      margin-top: 3px;
+      display: none;
+    }
+
+    .learn-mode-on .learn-answer { display: block; }
+  </style>
+</head>
+<body>
+
+<h1>Angličtina – procvičování</h1>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="showTab('vocab')">Slovíčka</button>
+  <button class="tab-btn" onclick="showTab('waswere')">Was / Were</button>
+  <button class="tab-btn" onclick="showTab('pastsimp')">Minulý čas</button>
+  <button class="tab-btn" onclick="showTab('fractions')">Zlomky</button>
+  <button class="tab-btn" onclick="showTab('irreg')">Nepravidelná slovesa</button>
+</div>
+
+<!-- ════════════════════════════════════════
+     TAB 1 – SLOVÍČKA
+════════════════════════════════════════ -->
+<div class="panel active" id="panel-vocab">
+
+  <div class="controls">
+    <button class="direction-btn active" id="btn-topic-doprava"   onclick="setTopic('doprava')">Dopravní prostředky</button>
+    <button class="direction-btn"        id="btn-topic-nemocnice" onclick="setTopic('nemocnice')">Nemocnice</button>
+  </div>
+
+  <div class="controls" style="margin-top:-12px;">
+    <button class="direction-btn active" id="btn-cs-en" onclick="setDirection('cs-en')">Česky → Anglicky</button>
+    <button class="direction-btn" id="btn-en-cs" onclick="setDirection('en-cs')">Anglicky → Česky</button>
+  </div>
+
+  <div class="score" id="vocab-score"></div>
+
+  <table class="quiz-table">
+    <thead>
+      <tr>
+        <th id="col-question">Česky</th>
+        <th id="col-answer">Anglicky</th>
+      </tr>
+    </thead>
+    <tbody id="quiz-body"></tbody>
+  </table>
+
+  <div class="btn-row">
+    <button class="btn btn-evaluate" onclick="vocabCheck()">Vyhodnotit</button>
+    <button class="btn btn-reset"    onclick="vocabReset()">Nové pořadí</button>
+  </div>
+
+</div>
+
+<!-- ════════════════════════════════════════
+     TAB 2 – WAS / WERE
+════════════════════════════════════════ -->
+<div class="panel" id="panel-waswere">
+
+  <div class="score" id="ww-score"></div>
+
+  <div class="ww-list" id="ww-list"></div>
+
+  <div class="btn-row">
+    <button class="btn btn-evaluate" onclick="wwCheck()">Vyhodnotit</button>
+    <button class="btn btn-reset"    onclick="wwReset()">Nové věty</button>
+  </div>
+
+</div>
+
+<!-- ════════════════════════════════════════
+     TAB 3 – MINULÝ ČAS PROSTÝ
+════════════════════════════════════════ -->
+<div class="panel" id="panel-pastsimp">
+
+  <div class="score" id="ps-score"></div>
+
+  <table class="quiz-table">
+    <thead>
+      <tr>
+        <th>Věta (doplň správný tvar slovesa)</th>
+      </tr>
+    </thead>
+    <tbody id="ps-body"></tbody>
+  </table>
+
+  <div class="btn-row">
+    <button class="btn btn-evaluate" onclick="psCheck()">Vyhodnotit</button>
+    <button class="btn btn-reset"    onclick="psReset()">Nové věty</button>
+  </div>
+
+</div>
+
+<!-- ════════════════════════════════════════
+     TAB 4 – ZLOMKY
+════════════════════════════════════════ -->
+<div class="panel" id="panel-fractions">
+
+  <div class="score" id="fr-score"></div>
+
+  <div class="frac-list" id="fr-list"></div>
+
+  <div class="btn-row">
+    <button class="btn btn-evaluate" onclick="frCheck()">Vyhodnotit</button>
+    <button class="btn btn-reset"    onclick="frReset()">Nové příklady</button>
+  </div>
+
+</div>
+
+<!-- ════════════════════════════════════════
+     TAB 5 – NEPRAVIDELNÁ SLOVESA
+════════════════════════════════════════ -->
+<div class="panel" id="panel-irreg">
+
+  <div class="learn-toggle">
+    <label class="toggle-switch">
+      <input type="checkbox" id="learn-mode-cb" onchange="applyLearnMode()">
+      <span class="toggle-track"></span>
+    </label>
+    Učící mód – zobrazit správné tvary
+  </div>
+
+  <div class="score" id="irreg-score"></div>
+
+  <table class="quiz-table">
+    <thead>
+      <tr>
+        <th style="width:35%">Infinitiv</th>
+        <th style="width:30%">Překlad (CZ)</th>
+        <th style="width:35%">Minulý čas (past simple)</th>
+      </tr>
+    </thead>
+    <tbody id="irreg-body"></tbody>
+  </table>
+
+  <div class="btn-row">
+    <button class="btn btn-evaluate" onclick="irregCheck()">Vyhodnotit</button>
+    <button class="btn btn-reset"    onclick="irregReset()">Nová slovesa</button>
+  </div>
+
+</div>
+
+<script>
+/* ════════════════════════════════════════
+   SPOLEČNÉ UTILITY
+════════════════════════════════════════ */
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function showTab(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  const idx = { vocab: 0, waswere: 1, pastsimp: 2, fractions: 3, irreg: 4 }[name] || 0;
+  document.querySelectorAll('.tab-btn')[idx].classList.add('active');
+}
+
+/* ════════════════════════════════════════
+   TAB 1 – SLOVÍČKA
+════════════════════════════════════════ */
+const topics = {
+  doprava: [
+    { cs: "auto",              en: "car" },
+    { cs: "autobus",           en: "bus" },
+    { cs: "tramvaj",           en: "tram" },
+    { cs: "vlak",              en: "train" },
+    { cs: "letadlo",           en: "plane / airplane" },
+    { cs: "vrtulník",          en: "helicopter" },
+    { cs: "loď",               en: "ship / boat" },
+    { cs: "motorka",           en: "motorbike / motorcycle" },
+    { cs: "kolo / jízdní kolo", en: "bicycle / bike" },
+    { cs: "taxi",              en: "taxi / cab" },
+  ],
+  nemocnice: [
+    { cs: "doktor / lékař",    en: "doctor" },
+    { cs: "zdravotní sestra",  en: "nurse" },
+    { cs: "nemocnice",         en: "hospital" },
+    { cs: "pacient",           en: "patient" },
+    { cs: "bolest hlavy",      en: "headache" },
+    { cs: "bolest ucha",       en: "earache" },
+    { cs: "bolest zubu",       en: "toothache" },
+    { cs: "bolest břicha",     en: "stomachache / stomach ache" },
+    { cs: "bolest zad",        en: "backache" },
+    { cs: "bolest v krku",     en: "sore throat" },
+    { cs: "rýma / nachlazení", en: "cold" },
+    { cs: "kašel",             en: "cough" },
+    { cs: "horečka",           en: "fever / temperature" },
+    { cs: "lék / pilulka",     en: "medicine / pill" },
+    { cs: "teploměr",          en: "thermometer" },
+  ],
+};
+
+let currentTopic = 'doprava';
+let direction = 'cs-en';
+let vocabShuffled = [];
+
+function setTopic(topic) {
+  currentTopic = topic;
+  document.getElementById('btn-topic-doprava').classList.toggle('active',   topic === 'doprava');
+  document.getElementById('btn-topic-nemocnice').classList.toggle('active', topic === 'nemocnice');
+  vocabReset();
+}
+
+function normalize(str) {
+  const map = {'á':'a','ä':'a','č':'c','ď':'d','é':'e','ě':'e','í':'i','ň':'n','ó':'o','ř':'r','š':'s','ť':'t','ú':'u','ů':'u','ý':'y','ž':'z'};
+  return str.trim().toLowerCase().replace(/[áäčďéěíňóřšťúůýž]/g, ch => map[ch] || ch);
+}
+
+function isCorrect(input, correct) {
+  const inputNorm = normalize(input);
+  const variants = correct.split(/[\/,]/).map(v => normalize(v.trim()));
+  return variants.some(v => v === inputNorm);
+}
+
+function setDirection(dir) {
+  direction = dir;
+  document.getElementById('btn-cs-en').classList.toggle('active', dir === 'cs-en');
+  document.getElementById('btn-en-cs').classList.toggle('active', dir === 'en-cs');
+  vocabReset();
+}
+
+function buildVocabTable() {
+  const tbody = document.getElementById('quiz-body');
+  tbody.innerHTML = '';
+  document.getElementById('vocab-score').textContent = '';
+  document.getElementById('col-question').textContent = direction === 'cs-en' ? 'Česky' : 'Anglicky';
+  document.getElementById('col-answer').textContent   = direction === 'cs-en' ? 'Anglicky' : 'Česky';
+
+  vocabShuffled.forEach((item, i) => {
+    const question = direction === 'cs-en' ? item.cs : item.en;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="word-cell">${question}</td>
+      <td class="input-cell">
+        <input type="text" id="inp-${i}" autocomplete="off" autocorrect="off" spellcheck="false">
+        <div class="hint" id="hint-${i}"></div>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  const first = document.getElementById('inp-0');
+  if (first) first.focus();
+
+  vocabShuffled.forEach((_, i) => {
+    document.getElementById(`inp-${i}`).addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        const next = document.getElementById(`inp-${i+1}`);
+        if (next) next.focus(); else vocabCheck();
+      }
+    });
+  });
+}
+
+function vocabCheck() {
+  let correct = 0;
+  vocabShuffled.forEach((item, i) => {
+    const inp  = document.getElementById(`inp-${i}`);
+    const hint = document.getElementById(`hint-${i}`);
+    const expected = direction === 'cs-en' ? item.en : item.cs;
+    if (isCorrect(inp.value, expected)) {
+      inp.classList.replace('wrong', 'correct') || inp.classList.add('correct');
+      hint.textContent = '';
+      correct++;
+    } else {
+      inp.classList.replace('correct', 'wrong') || inp.classList.add('wrong');
+      hint.textContent = `✗ Správně: ${expected}`;
+    }
+  });
+  const sc = document.getElementById('vocab-score');
+  sc.textContent = `${correct} / ${vocabShuffled.length} správně`;
+  sc.className = 'score ' + (correct === vocabShuffled.length ? 'good' : correct >= vocabShuffled.length / 2 ? '' : 'bad');
+}
+
+function vocabReset() {
+  vocabShuffled = shuffle(topics[currentTopic]);
+  buildVocabTable();
+}
+
+/* ════════════════════════════════════════
+   TAB 2 – WAS / WERE
+════════════════════════════════════════ */
+const wwDatabase = [
+  // WAS – I
+  { before: "I",          after: "at home yesterday.",           ans: "was"  },
+  { before: "I",          after: "very tired after school.",     ans: "was"  },
+  { before: "I",          after: "happy to see my friend.",      ans: "was"  },
+  { before: "I",          after: "scared of the big dog.",       ans: "was"  },
+  { before: "I",          after: "eight years old last year.",   ans: "was"  },
+  { before: "I",          after: "in the park all afternoon.",   ans: "was"  },
+  { before: "I",          after: "late for school.",             ans: "was"  },
+  { before: "I",          after: "sick last week.",              ans: "was"  },
+  { before: "I",          after: "hungry after the long walk.",  ans: "was"  },
+  { before: "I",          after: "the winner of the game.",      ans: "was"  },
+  // WAS – he / she / it
+  { before: "She",        after: "very tired after school.",     ans: "was"  },
+  { before: "He",         after: "in the garden all morning.",   ans: "was"  },
+  { before: "The cat",    after: "on the sofa.",                 ans: "was"  },
+  { before: "It",         after: "a sunny day.",                 ans: "was"  },
+  { before: "My mum",     after: "in the kitchen.",              ans: "was"  },
+  { before: "The dog",    after: "very hungry.",                 ans: "was"  },
+  { before: "He",         after: "late for school.",             ans: "was"  },
+  { before: "She",        after: "the best student in class.",   ans: "was"  },
+  { before: "The book",   after: "on the table.",                ans: "was"  },
+  { before: "It",         after: "cold outside.",                ans: "was"  },
+  { before: "My dad",     after: "at work all day.",             ans: "was"  },
+  { before: "The movie",  after: "very funny.",                  ans: "was"  },
+  { before: "She",        after: "born in spring.",              ans: "was"  },
+  { before: "He",         after: "my best friend.",              ans: "was"  },
+  { before: "The food",   after: "delicious.",                   ans: "was"  },
+  { before: "My bag",     after: "very heavy.",                  ans: "was"  },
+  { before: "It",         after: "a long trip.",                 ans: "was"  },
+  // WERE – we / you / they / plural
+  { before: "We",         after: "at the park yesterday.",       ans: "were" },
+  { before: "They",       after: "very loud at the party.",      ans: "were" },
+  { before: "You",        after: "right about the weather.",     ans: "were" },
+  { before: "The children", after: "happy at the zoo.",          ans: "were" },
+  { before: "We",         after: "late for the bus.",            ans: "were" },
+  { before: "The dogs",   after: "barking all night.",           ans: "were" },
+  { before: "My friends", after: "at my birthday party.",        ans: "were" },
+  { before: "We",         after: "swimming in the sea.",         ans: "were" },
+  { before: "The windows", after: "open.",                       ans: "were" },
+  { before: "They",       after: "excited about the trip.",      ans: "were" },
+  { before: "You",        after: "very kind to me.",             ans: "were" },
+  { before: "The streets", after: "empty in the morning.",       ans: "were" },
+  { before: "We",         after: "watching a film last night.",  ans: "were" },
+  { before: "The flowers", after: "beautiful in the garden.",    ans: "were" },
+  { before: "They",       after: "tired after the long walk.",   ans: "were" },
+  { before: "The stars",  after: "bright in the sky.",           ans: "were" },
+  { before: "We",         after: "in the same class last year.", ans: "were" },
+  { before: "My parents", after: "at the concert.",              ans: "were" },
+  { before: "The boys",   after: "playing football.",            ans: "were" },
+  { before: "They",       after: "ready for the test.",          ans: "were" },
+  { before: "The clouds", after: "dark before the storm.",       ans: "were" },
+  { before: "We",         after: "surprised by the news.",       ans: "were" },
+  { before: "The apples", after: "sweet and juicy.",             ans: "were" },
+];
+
+const WW_COUNT = 15;
+let wwSelected = [];
+let wwAnswers  = [];   // user's selected answer per row
+
+function buildWwList() {
+  document.getElementById('ww-score').textContent = '';
+  const list = document.getElementById('ww-list');
+  list.innerHTML = '';
+  wwAnswers = new Array(WW_COUNT).fill(null);
+
+  wwSelected.forEach((item, i) => {
+    const div = document.createElement('div');
+    div.className = 'ww-row';
+    div.innerHTML = `
+      <span class="ww-num">${i + 1}.</span>
+      <span class="ww-sentence" id="ww-sent-${i}">
+        ${item.before} <span class="ww-blank" id="ww-blank-${i}">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> ${item.after}
+      </span>
+      <div class="ww-btns">
+        <button class="ww-choice" id="ww-was-${i}"  onclick="wwSelect(${i},'was')">was</button>
+        <button class="ww-choice" id="ww-were-${i}" onclick="wwSelect(${i},'were')">were</button>
+      </div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+function wwSelect(i, val) {
+  wwAnswers[i] = val;
+  document.getElementById(`ww-blank-${i}`).textContent = val;
+
+  // visual – mark selected, unmark the other
+  const wasBtn  = document.getElementById(`ww-was-${i}`);
+  const wereBtn = document.getElementById(`ww-were-${i}`);
+  wasBtn.classList.remove('selected', 'correct', 'wrong', 'show-ans');
+  wereBtn.classList.remove('selected', 'correct', 'wrong', 'show-ans');
+  (val === 'was' ? wasBtn : wereBtn).classList.add('selected');
+}
+
+function wwCheck() {
+  let correct = 0;
+  wwSelected.forEach((item, i) => {
+    const wasBtn  = document.getElementById(`ww-was-${i}`);
+    const wereBtn = document.getElementById(`ww-were-${i}`);
+    wasBtn.classList.remove('selected', 'correct', 'wrong', 'show-ans');
+    wereBtn.classList.remove('selected', 'correct', 'wrong', 'show-ans');
+
+    const ans     = wwAnswers[i];
+    const correct_ans = item.ans;
+    const chosen  = ans === 'was' ? wasBtn : (ans === 'were' ? wereBtn : null);
+    const right   = correct_ans === 'was' ? wasBtn : wereBtn;
+
+    if (ans === correct_ans) {
+      chosen.classList.add('correct');
+      correct++;
+    } else {
+      if (chosen) chosen.classList.add('wrong');
+      right.classList.add('show-ans');
+    }
+
+    // update blank
+    document.getElementById(`ww-blank-${i}`).textContent = ans || '?';
+  });
+
+  const sc = document.getElementById('ww-score');
+  sc.textContent = `${correct} / ${WW_COUNT} správně`;
+  sc.className = 'score ' + (correct === WW_COUNT ? 'good' : correct >= WW_COUNT / 2 ? '' : 'bad');
+}
+
+function wwReset() {
+  wwSelected = shuffle(wwDatabase).slice(0, WW_COUNT);
+  buildWwList();
+}
+
+/* ════════════════════════════════════════
+   TAB 3 – MINULÝ ČAS PROSTÝ
+════════════════════════════════════════ */
+// Formát: before – text před mezerou, verb – infinitiv (nápověda), ans – správný tvar, after – zbytek věty
+const psDatabase = [
+  // pravidelná slovesa
+  { before: "She",       verb: "walk",   ans: "walked",   after: "to school yesterday." },
+  { before: "He",        verb: "play",   ans: "played",   after: "football in the park." },
+  { before: "They",      verb: "watch",  ans: "watched",  after: "a film last night." },
+  { before: "We",        verb: "cook",   ans: "cooked",   after: "dinner together." },
+  { before: "I",         verb: "clean",  ans: "cleaned",  after: "my room on Saturday." },
+  { before: "My mum",    verb: "bake",   ans: "baked",    after: "a chocolate cake." },
+  { before: "He",        verb: "wash",   ans: "washed",   after: "the car in the morning." },
+  { before: "We",        verb: "visit",  ans: "visited",  after: "our grandparents last Sunday." },
+  { before: "She",       verb: "dance",  ans: "danced",   after: "at the party." },
+  { before: "They",      verb: "call",   ans: "called",   after: "their friends after school." },
+  { before: "I",         verb: "listen", ans: "listened", after: "to music all evening." },
+  { before: "He",        verb: "jump",   ans: "jumped",   after: "over the puddle." },
+  { before: "She",       verb: "smile",  ans: "smiled",   after: "at the funny joke." },
+  { before: "We",        verb: "paint",  ans: "painted",  after: "the fence last weekend." },
+  { before: "They",      verb: "open",   ans: "opened",   after: "the presents in the morning." },
+  { before: "I",         verb: "help",   ans: "helped",   after: "my dad in the garden." },
+  { before: "My dad",    verb: "fix",    ans: "fixed",    after: "the bike in the garage." },
+  { before: "She",       verb: "study",  ans: "studied",  after: "for the test all afternoon." },
+  { before: "We",        verb: "play",   ans: "played",   after: "board games after dinner." },
+  { before: "He",        verb: "carry",  ans: "carried",  after: "the heavy bags home." },
+  // nepravidelná slovesa
+  { before: "I",         verb: "go",     ans: "went",     after: "to the shops with my mum." },
+  { before: "She",       verb: "eat",    ans: "ate",      after: "a sandwich for lunch." },
+  { before: "He",        verb: "drink",  ans: "drank",    after: "a glass of juice." },
+  { before: "We",        verb: "run",    ans: "ran",      after: "in the race at school." },
+  { before: "They",      verb: "swim",   ans: "swam",     after: "in the sea last summer." },
+  { before: "I",         verb: "see",    ans: "saw",      after: "a rainbow after the rain." },
+  { before: "She",       verb: "buy",    ans: "bought",   after: "new shoes at the market." },
+  { before: "He",        verb: "come",   ans: "came",     after: "home late from football." },
+  { before: "We",        verb: "meet",   ans: "met",      after: "our cousins at the zoo." },
+  { before: "They",      verb: "get",    ans: "got",      after: "a new puppy last week." },
+  { before: "I",         verb: "write",  ans: "wrote",    after: "a letter to my pen pal." },
+  { before: "She",       verb: "read",   ans: "read",     after: "a book before bed." },
+  { before: "He",        verb: "ride",   ans: "rode",     after: "his bike to school." },
+  { before: "We",        verb: "make",   ans: "made",     after: "a snowman in the garden." },
+  { before: "They",      verb: "take",   ans: "took",     after: "a photo of the castle." },
+  { before: "I",         verb: "find",   ans: "found",    after: "a coin in the old coat." },
+  { before: "She",       verb: "sing",   ans: "sang",     after: "a song at the school show." },
+  { before: "He",        verb: "bring",  ans: "brought",  after: "chocolate from the trip." },
+  { before: "We",        verb: "forget", ans: "forgot",   after: "our umbrellas at home." },
+  { before: "They",      verb: "sleep",  ans: "slept",    after: "in a tent in the forest." },
+  { before: "I",         verb: "wake",   ans: "woke",     after: "up very early that morning." },
+  { before: "She",       verb: "lose",   ans: "lost",     after: "her key on the way home." },
+  { before: "He",        verb: "win",    ans: "won",      after: "first place in the race." },
+  { before: "We",        verb: "sit",    ans: "sat",      after: "by the fire and told stories." },
+  { before: "They",      verb: "give",   ans: "gave",     after: "flowers to the teacher." },
+  { before: "I",         verb: "feel",   ans: "felt",     after: "happy after the good news." },
+  { before: "She",       verb: "think",  ans: "thought",  after: "about the problem all night." },
+  { before: "He",        verb: "catch",  ans: "caught",   after: "a big fish in the river." },
+  { before: "We",        verb: "leave",  ans: "left",     after: "the house early in the morning." },
+  { before: "They",      verb: "fly",    ans: "flew",     after: "to London for the holidays." },
+];
+
+const PS_COUNT = 15;
+let psSelected = [];
+
+function buildPsTable() {
+  document.getElementById('ps-score').textContent = '';
+  const tbody = document.getElementById('ps-body');
+  tbody.innerHTML = '';
+
+  psSelected.forEach((item, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td style="padding:10px 16px; vertical-align:middle;">
+        <span style="font-size:1.05em; color:#2c3e7a;">
+          ${item.before}
+          <input type="text" id="ps-inp-${i}"
+            autocomplete="off" autocorrect="off" spellcheck="false"
+            style="width:120px; padding:5px 10px; border:2px solid #3a56cc; border-radius:6px;
+                   font-size:1em; outline:none; margin:0 4px;"
+            placeholder="${item.verb}">
+          ${item.after}
+        </span>
+        <div class="hint" id="ps-hint-${i}"></div>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  const first = document.getElementById('ps-inp-0');
+  if (first) first.focus();
+
+  psSelected.forEach((_, i) => {
+    document.getElementById(`ps-inp-${i}`).addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        const next = document.getElementById(`ps-inp-${i+1}`);
+        if (next) next.focus(); else psCheck();
+      }
+    });
+  });
+}
+
+function psCheck() {
+  let correct = 0;
+  psSelected.forEach((item, i) => {
+    const inp  = document.getElementById(`ps-inp-${i}`);
+    const hint = document.getElementById(`ps-hint-${i}`);
+    const val  = inp.value.trim().toLowerCase();
+
+    if (val === item.ans.toLowerCase()) {
+      inp.style.borderColor = '#27ae60';
+      inp.style.background  = '#eafaf1';
+      hint.textContent = '';
+      correct++;
+    } else {
+      inp.style.borderColor = '#e74c3c';
+      inp.style.background  = '#fdf0ef';
+      hint.textContent = `✗ Správně: ${item.ans}`;
+    }
+  });
+
+  const sc = document.getElementById('ps-score');
+  sc.textContent = `${correct} / ${PS_COUNT} správně`;
+  sc.className = 'score ' + (correct === PS_COUNT ? 'good' : correct >= PS_COUNT / 2 ? '' : 'bad');
+}
+
+function psReset() {
+  psSelected = shuffle(psDatabase).slice(0, PS_COUNT);
+  buildPsTable();
+}
+
+/* ════════════════════════════════════════
+   TAB 4 – ZLOMKY (sčítání se stejným jmenovatelem)
+════════════════════════════════════════ */
+const FR_COUNT = 15;
+// Dostupné jmenovatele a maximální čitatele
+const FR_DENOMS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 12];
+let frProblems = [];   // [{n1, n2, den}]
+
+function gcd(a, b) { return b === 0 ? a : gcd(b, a % b); }
+
+function genFrProblems() {
+  const problems = [];
+  // Generuj dostatek různých příkladů
+  while (problems.length < FR_COUNT) {
+    const den = FR_DENOMS[Math.floor(Math.random() * FR_DENOMS.length)];
+    const n1  = Math.floor(Math.random() * (den - 1)) + 1;   // 1 .. den-1
+    const n2  = Math.floor(Math.random() * (den - 1)) + 1;
+    // Zabraň duplikátům (stejný den + n1 + n2 nebo přehozené)
+    const key1 = `${den}-${n1}-${n2}`;
+    const key2 = `${den}-${n2}-${n1}`;
+    if (!problems.some(p => `${p.den}-${p.n1}-${p.n2}` === key1 || `${p.den}-${p.n1}-${p.n2}` === key2)) {
+      problems.push({ n1, n2, den });
+    }
+  }
+  return problems;
+}
+
+function buildFrList() {
+  document.getElementById('fr-score').textContent = '';
+  const list = document.getElementById('fr-list');
+  list.innerHTML = '';
+
+  frProblems.forEach((p, i) => {
+    const div = document.createElement('div');
+    div.className = 'frac-row';
+    div.innerHTML = `
+      <span class="frac-num">${i + 1}.</span>
+      <div class="frac-expr">
+        <span class="frac"><span class="top">${p.n1}</span><span class="bot">${p.den}</span></span>
+        <span class="frac-op">+</span>
+        <span class="frac"><span class="top">${p.n2}</span><span class="bot">${p.den}</span></span>
+        <span class="frac-eq">=</span>
+        <div style="display:flex;flex-direction:column;align-items:center;">
+          <div class="frac-ans">
+            <input type="text" id="fr-num-${i}" inputmode="numeric" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="?">
+            <div class="sep"></div>
+            <input type="text" id="fr-den-${i}" inputmode="numeric" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="?">
+          </div>
+          <div class="frac-hint" id="fr-hint-${i}"></div>
+        </div>
+      </div>
+    `;
+    list.appendChild(div);
+  });
+
+  const first = document.getElementById('fr-num-0');
+  if (first) first.focus();
+
+  // Enter přechází na další políčko
+  frProblems.forEach((_, i) => {
+    document.getElementById(`fr-num-${i}`).addEventListener('keydown', e => {
+      if (e.key === 'Enter') document.getElementById(`fr-den-${i}`).focus();
+    });
+    document.getElementById(`fr-den-${i}`).addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        const nextNum = document.getElementById(`fr-num-${i + 1}`);
+        if (nextNum) nextNum.focus(); else frCheck();
+      }
+    });
+  });
+}
+
+function frCheck() {
+  let correct = 0;
+  frProblems.forEach((p, i) => {
+    const numInp  = document.getElementById(`fr-num-${i}`);
+    const denInp  = document.getElementById(`fr-den-${i}`);
+    const hint    = document.getElementById(`fr-hint-${i}`);
+
+    const userNum = parseInt(numInp.value, 10);
+    const userDen = parseInt(denInp.value, 10);
+
+    const sumNum = p.n1 + p.n2;
+    const sumDen = p.den;
+    const g      = gcd(sumNum, sumDen);
+    const redNum = sumNum / g;
+    const redDen = sumDen / g;
+
+    // Správně pokud odpověď odpovídá neredukovanému NEBO redukovanému zlomku
+    const ok = !isNaN(userNum) && !isNaN(userDen) && userDen !== 0 &&
+               userNum * sumDen === sumNum * userDen;
+
+    [numInp, denInp].forEach(inp => {
+      inp.classList.remove('correct', 'wrong');
+      inp.classList.add(ok ? 'correct' : 'wrong');
+    });
+
+    if (ok) {
+      hint.textContent = '';
+      correct++;
+    } else {
+      // Zobraz neredukovaný i zkrácený tvar
+      hint.textContent = g > 1
+        ? `✗ Správně: ${sumNum}/${sumDen} (nebo ${redNum}/${redDen})`
+        : `✗ Správně: ${sumNum}/${sumDen}`;
+    }
+  });
+
+  const sc = document.getElementById('fr-score');
+  sc.textContent = `${correct} / ${FR_COUNT} správně`;
+  sc.className = 'score ' + (correct === FR_COUNT ? 'good' : correct >= FR_COUNT / 2 ? '' : 'bad');
+}
+
+function frReset() {
+  frProblems = genFrProblems();
+  buildFrList();
+}
+
+/* ════════════════════════════════════════
+   TAB 5 – NEPRAVIDELNÁ SLOVESA
+════════════════════════════════════════ */
+const irregVerbs = [
+  { inf: "be",      past: "was / were",  cs: "být" },
+  { inf: "beat",    past: "beat",        cs: "bít / porazit" },
+  { inf: "become",  past: "became",      cs: "stát se" },
+  { inf: "begin",   past: "began",       cs: "začít" },
+  { inf: "bite",    past: "bit",         cs: "kousat" },
+  { inf: "blow",    past: "blew",        cs: "foukat" },
+  { inf: "break",   past: "broke",       cs: "zlomit / rozbít" },
+  { inf: "bring",   past: "brought",     cs: "přinést" },
+  { inf: "build",   past: "built",       cs: "stavět" },
+  { inf: "buy",     past: "bought",      cs: "koupit" },
+  { inf: "catch",   past: "caught",      cs: "chytit" },
+  { inf: "choose",  past: "chose",       cs: "vybrat" },
+  { inf: "come",    past: "came",        cs: "přijít" },
+  { inf: "cost",    past: "cost",        cs: "stát (cena)" },
+  { inf: "cut",     past: "cut",         cs: "řezat / stříhat" },
+  { inf: "do",      past: "did",         cs: "dělat" },
+  { inf: "draw",    past: "drew",        cs: "kreslit" },
+  { inf: "dream",   past: "dreamed / dreamt", cs: "snít" },
+  { inf: "drink",   past: "drank",       cs: "pít" },
+  { inf: "drive",   past: "drove",       cs: "řídit" },
+  { inf: "eat",     past: "ate",         cs: "jíst" },
+  { inf: "fall",    past: "fell",        cs: "padat" },
+  { inf: "feel",    past: "felt",        cs: "cítit" },
+  { inf: "fight",   past: "fought",      cs: "bojovat" },
+  { inf: "find",    past: "found",       cs: "najít" },
+  { inf: "fly",     past: "flew",        cs: "letět" },
+  { inf: "forget",  past: "forgot",      cs: "zapomenout" },
+  { inf: "get",     past: "got",         cs: "dostat / získat" },
+  { inf: "give",    past: "gave",        cs: "dát" },
+  { inf: "go",      past: "went",        cs: "jít / jet" },
+  { inf: "grow",    past: "grew",        cs: "růst / pěstovat" },
+  { inf: "have",    past: "had",         cs: "mít" },
+  { inf: "hear",    past: "heard",       cs: "slyšet" },
+  { inf: "hide",    past: "hid",         cs: "skrýt" },
+  { inf: "hit",     past: "hit",         cs: "uhodit / trefit" },
+  { inf: "hold",    past: "held",        cs: "držet" },
+  { inf: "hurt",    past: "hurt",        cs: "zranit / bolet" },
+  { inf: "keep",    past: "kept",        cs: "nechat / udržet" },
+  { inf: "know",    past: "knew",        cs: "vědět / znát" },
+  { inf: "learn",   past: "learned / learnt", cs: "učit se" },
+  { inf: "leave",   past: "left",        cs: "odejít / opustit" },
+  { inf: "lend",    past: "lent",        cs: "půjčit (někomu)" },
+  { inf: "let",     past: "let",         cs: "dovolit / nechat" },
+  { inf: "lose",    past: "lost",        cs: "ztratit / prohrát" },
+  { inf: "make",    past: "made",        cs: "dělat / vyrobit" },
+  { inf: "mean",    past: "meant",       cs: "znamenat / myslet" },
+  { inf: "meet",    past: "met",         cs: "potkat / setkat se" },
+  { inf: "pay",     past: "paid",        cs: "platit" },
+  { inf: "put",     past: "put",         cs: "položit / dát" },
+  { inf: "read",    past: "read",        cs: "číst" },
+  { inf: "ride",    past: "rode",        cs: "jezdit (na kole, koni)" },
+  { inf: "ring",    past: "rang",        cs: "zvonit / zavolat" },
+  { inf: "run",     past: "ran",         cs: "běžet" },
+  { inf: "say",     past: "said",        cs: "říct" },
+  { inf: "see",     past: "saw",         cs: "vidět" },
+  { inf: "sell",    past: "sold",        cs: "prodávat" },
+  { inf: "send",    past: "sent",        cs: "poslat" },
+  { inf: "shine",   past: "shone",       cs: "svítit / zářit" },
+  { inf: "show",    past: "showed",      cs: "ukázat" },
+  { inf: "shut",    past: "shut",        cs: "zavřít" },
+  { inf: "sing",    past: "sang",        cs: "zpívat" },
+  { inf: "sit",     past: "sat",         cs: "sedět / sednout si" },
+  { inf: "sleep",   past: "slept",       cs: "spát" },
+  { inf: "speak",   past: "spoke",       cs: "mluvit" },
+  { inf: "spend",   past: "spent",       cs: "trávit / utrácet" },
+  { inf: "stand",   past: "stood",       cs: "stát" },
+  { inf: "steal",   past: "stole",       cs: "ukrást" },
+  { inf: "swim",    past: "swam",        cs: "plavat" },
+  { inf: "take",    past: "took",        cs: "vzít / brát" },
+  { inf: "teach",   past: "taught",      cs: "učit (někoho)" },
+  { inf: "tell",    past: "told",        cs: "říct / vyprávět" },
+  { inf: "think",   past: "thought",     cs: "myslet / přemýšlet" },
+  { inf: "throw",   past: "threw",       cs: "hodit" },
+  { inf: "understand", past: "understood", cs: "rozumět" },
+  { inf: "wake",    past: "woke",        cs: "probudit se" },
+  { inf: "wear",    past: "wore",        cs: "nosit (oblečení)" },
+  { inf: "win",     past: "won",         cs: "vyhrát" },
+  { inf: "write",   past: "wrote",       cs: "psát" },
+];
+
+const IRREG_COUNT = 15;
+let irregSelected = [];
+
+function buildIrregTable() {
+  document.getElementById('irreg-score').textContent = '';
+  const tbody = document.getElementById('irreg-body');
+  tbody.innerHTML = '';
+
+  irregSelected.forEach((v, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td style="font-weight:700; color:#2c3e7a; font-size:1.05em;">${v.inf}</td>
+      <td style="color:#666; font-size:0.95em;">${v.cs}</td>
+      <td class="input-cell">
+        <input type="text" id="irreg-inp-${i}" autocomplete="off" autocorrect="off" spellcheck="false">
+        <div class="hint" id="irreg-hint-${i}"></div>
+        <div class="learn-answer" id="irreg-ans-${i}">${v.past}</div>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  applyLearnMode();
+
+  const first = document.getElementById('irreg-inp-0');
+  if (first) first.focus();
+
+  irregSelected.forEach((_, i) => {
+    document.getElementById(`irreg-inp-${i}`).addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        const next = document.getElementById(`irreg-inp-${i + 1}`);
+        if (next) next.focus(); else irregCheck();
+      }
+    });
+  });
+}
+
+function irregCheck() {
+  let correct = 0;
+  irregSelected.forEach((v, i) => {
+    const inp  = document.getElementById(`irreg-inp-${i}`);
+    const hint = document.getElementById(`irreg-hint-${i}`);
+    // Přijmout jakýkoli z tvarů oddělených lomítkem
+    const userVal = inp.value.trim().toLowerCase();
+    const variants = v.past.split(/\s*\/\s*/).map(s => s.trim().toLowerCase());
+    const ok = variants.includes(userVal);
+
+    inp.classList.remove('correct', 'wrong');
+    inp.classList.add(ok ? 'correct' : 'wrong');
+    hint.textContent = ok ? '' : `✗ Správně: ${v.past}`;
+    if (ok) correct++;
+  });
+
+  const sc = document.getElementById('irreg-score');
+  sc.textContent = `${correct} / ${IRREG_COUNT} správně`;
+  sc.className = 'score ' + (correct === IRREG_COUNT ? 'good' : correct >= IRREG_COUNT / 2 ? '' : 'bad');
+}
+
+function applyLearnMode() {
+  const on = document.getElementById('learn-mode-cb').checked;
+  document.querySelectorAll('.quiz-table tbody tr').forEach(tr => {
+    const ans = tr.querySelector('.learn-answer');
+    if (ans) ans.style.display = on ? 'block' : 'none';
+  });
+}
+
+function irregReset() {
+  irregSelected = shuffle(irregVerbs).slice(0, IRREG_COUNT);
+  buildIrregTable();
+}
+
+/* ════════════════════════════════════════
+   INIT
+════════════════════════════════════════ */
+vocabReset();
+wwReset();
+psReset();
+frReset();
+irregReset();
+</script>
+</body>
+</html>
