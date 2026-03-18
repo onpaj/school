@@ -378,6 +378,120 @@
     }
 
     .learn-mode-on .learn-answer { display: block; }
+
+  /* ── MOBILE (iPhone 13 = 390px) ── */
+  @media (max-width: 480px) {
+    body {
+      padding: 12px 10px;
+    }
+
+    h1 {
+      font-size: 1.3em;
+      margin-bottom: 14px;
+    }
+
+    /* Tabs */
+    .tabs {
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      padding: 10px 6px;
+      font-size: 0.8em;
+    }
+
+    /* Controls */
+    .controls {
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .direction-btn {
+      padding: 8px 14px;
+      font-size: 0.85em;
+    }
+
+    /* Learn toggle */
+    .learn-toggle {
+      font-size: 0.85em;
+      margin-bottom: 14px;
+    }
+
+    /* Vocab table */
+    .quiz-table th {
+      padding: 10px 10px;
+      font-size: 0.9em;
+    }
+
+    .quiz-table td {
+      padding: 8px 10px;
+    }
+
+    .word-cell {
+      font-size: 0.95em;
+      width: 42%;
+    }
+
+    .input-cell {
+      width: 58%;
+    }
+
+    .input-cell input {
+      padding: 6px 8px;
+      font-size: 0.9em;
+    }
+
+    /* Was/were rows */
+    .ww-row {
+      padding: 10px 12px;
+      gap: 8px;
+    }
+
+    .ww-sentence {
+      font-size: 0.95em;
+    }
+
+    .ww-choice {
+      padding: 8px 14px;
+      font-size: 0.9em;
+    }
+
+    /* Fraction grid – single column */
+    .frac-list {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .frac-row {
+      padding: 12px 14px;
+      font-size: 1em;
+    }
+
+    .frac-ans input {
+      width: 44px;
+      font-size: 0.85em;
+    }
+
+    .frac-ans .sep {
+      width: 44px;
+    }
+
+    /* Buttons */
+    .btn-row {
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .btn {
+      padding: 12px 20px;
+      font-size: 0.9em;
+      flex: 1;
+    }
+
+    .score {
+      font-size: 1em;
+    }
+  }
   </style>
 </head>
 <body>
